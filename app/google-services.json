@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "545427316826",
+    "project_id": "amigos-uo289969",
+    "storage_bucket": "amigos-uo289969.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:545427316826:android:815bf44f64a22f92e03863",
+        "android_client_info": {
+          "package_name": "es.uniovi.amigos"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBsTh27j5pwgKiZnqxIlW5P2xR4gaxZ_FY"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

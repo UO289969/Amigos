@@ -6,8 +6,9 @@ import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.viewModelScope
-import kotlinx.coroutines.delay
+import com.google.firebase.messaging.FirebaseMessaging
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.tasks.await
 
 class MainViewModel(application: Application) : AndroidViewModel(application) {
 
@@ -21,32 +22,53 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
 
     init {
         Log.d("MainViewModel", "MainViewModel created")
-        startPolling()
     }
 
     fun setUserName(name: String) {
-        userName = name
+        val cleaned = name.trim()
+        userName = cleaned
         Log.d("MainViewModel", "Nombre de usuario establecido: $userName")
 
         viewModelScope.launch {
             try {
-                val response = RetrofitClient.api.getAmigoByName(name)
+                val amigosResponse = RetrofitClient.api.getAmigos()
 
-                if (!response.isSuccessful) {
-                    Log.e("MainViewModel", "Error HTTP getAmigoByName: ${response.code()}")
+                if (!amigosResponse.isSuccessful) {
+                    Log.e("MainViewModel", "Error HTTP getAmigos: ${amigosResponse.code()}")
                     return@launch
                 }
 
-                val amigo = response.body()
+                val amigos = amigosResponse.body()
+                if (amigos == null) {
+                    Log.e("MainViewModel", "Respuesta nula getAmigos")
+                    return@launch
+                }
+
+                val amigo = amigos.firstOrNull { it.nombre?.trim() == cleaned }
                 if (amigo == null) {
-                    Log.e("MainViewModel", "Respuesta nula getAmigoByName")
+                    Log.e("MainViewModel", "No existe amigo con nombre: $cleaned")
                     return@launch
                 }
 
                 userId = amigo.id
-                Log.d("MainViewModel", "Id de usuario obtenido: $userId")
+
+                val token = FirebaseMessaging.getInstance().token.await()
+
+                Log.d("MainViewModel", "Usuario: $userName, Id: $userId, Token: $token")
+
+                val idNoNulo = userId ?: return@launch
+                val tokenResponse = RetrofitClient.api.updateAmigoDeviceToken(
+                    idNoNulo,
+                    DeviceTokenPayload(token)
+                )
+
+                if (!tokenResponse.isSuccessful) {
+                    Log.e("MainViewModel", "Error HTTP update token: ${tokenResponse.code()}")
+                } else {
+                    Log.d("MainViewModel", "Token actualizado: ${tokenResponse.body()}")
+                }
             } catch (e: Exception) {
-                Log.e("MainViewModel", "Excepción getAmigoByName: ${e.message}")
+                Log.e("MainViewModel", "Excepción setUserName: ${e.message}")
             }
         }
     }
@@ -67,16 +89,6 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
 
             _amigosList.value = lista
             Log.d("MainViewModel", "Amigos: ${_amigosList.value}")
-        }
-    }
-
-    private fun startPolling() {
-        viewModelScope.launch {
-            while (true) {
-                Log.d("Polling", "Timer disparado, pidiendo amigos...")
-                getAmigosList()
-                delay(5000)
-            }
         }
     }
 
@@ -114,4 +126,8 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 }
+
+
+
+
 

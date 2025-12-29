@@ -13,12 +13,17 @@ data class Amigo(
     @SerializedName("id") val id: Int,
     @SerializedName("name") val nombre: String?,
     @SerializedName("lati") val latitud: Double,
-    @SerializedName("longi") val longitud: Double
+    @SerializedName("longi") val longitud: Double,
+    @SerializedName("device") val device: String?
 )
 
 data class LocationPayload(
     @SerializedName("lati") val latitud: Double,
     @SerializedName("longi") val longitud: Double
+)
+
+data class DeviceTokenPayload(
+    @SerializedName("device") val device: String
 )
 
 interface AmigosApiService {
@@ -34,6 +39,12 @@ interface AmigosApiService {
     suspend fun updateAmigoPosition(
         @Path("id") amigoId: Int,
         @Body payload: LocationPayload
+    ): Response<Amigo>
+
+    @PUT("api/amigo/{id}")
+    suspend fun updateAmigoDeviceToken(
+        @Path("id") amigoId: Int,
+        @Body payload: DeviceTokenPayload
     ): Response<Amigo>
 }
 
